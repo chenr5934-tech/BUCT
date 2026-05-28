@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="诗境">
+<meta name="theme-color" content="#6366f1">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>诗境 — 古诗词交互游戏</title>
+<link rel="stylesheet" href="/style.css?v=3">
+</head>
+<body>
+
+<!-- ========== 背景装饰 ========== -->
+<div class="bg-mountains"></div>
+<div class="decor-branch"></div>
+<div class="decor-mist"></div>
+<div class="decor-inkdrop"></div>
+<div class="decor-inkdrop"></div>
+<div class="decor-inkdrop"></div>
+
+<!-- ========== 主容器 ========== -->
+<div class="container">
+
+  <!-- 标题 -->
+  <header class="header">
+    <div class="header-actions">
+      <button id="historyBtn" class="header-btn" title="浏览历史">📜 历史</button>
+      <button id="favListBtn" class="header-btn" title="收藏夹">⭐ 收藏</button>
+    </div>
+    <h1 class="title">诗 境</h1>
+    <p class="subtitle">输入心境 · AI 为你生诗作画</p>
+    <a href="https://www.gushiwen.cn/" target="_blank" class="gushiwen-link" title="古诗文网 — 诗词大全">📚 古诗文网</a>
+    <div class="fallback-toggle">
+      <label class="toggle-label">
+        <input type="checkbox" id="fallbackToggle" class="toggle-input">
+        <span class="toggle-slider"></span>
+        <span class="toggle-text">离线模式</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- 创作区 -->
+  <section class="input-section">
+    <div class="section-tabs">
+      <span class="tab active" data-tab="create">🎨 AI 创作</span>
+      <span class="tab" data-tab="search">🔍 诗词检索</span>
+    </div>
+
+    <!-- 创作面板 -->
+    <div id="createPanel" class="tab-content">
+      <div class="input-row">
+        <textarea
+          id="moodInput"
+          class="mood-input"
+          placeholder="描述你心中的画面……&#10;如：大漠孤烟，长河落日，驼铃声远&#10;或：烟雨江南，青石小巷，油纸伞下的姑娘"
+          rows="2"
+          autocomplete="off"
+        ></textarea>
+        <button id="generateBtn" class="btn-generate">
+          <span class="btn-icon">墨</span>
+          <span class="btn-text">生成</span>
+        </button>
+      </div>
+      <div class="style-row">
+        <span class="style-label">诗体：</span>
+        <span class="style-opt active" data-style="auto">随性</span>
+        <span class="style-opt" data-style="wuyan">五言</span>
+        <span class="style-opt" data-style="qiyan">七言</span>
+        <span class="style-opt" data-style="ci">词</span>
+      </div>
+      <div class="quick-tags">
+        <span class="tag" data-mood="江南烟雨，小桥流水人家">🏮 江南</span>
+        <span class="tag" data-mood="大漠孤烟，长河落日圆">🐫 塞外</span>
+        <span class="tag" data-mood="空山新雨，明月松间照">⛰️ 山林</span>
+        <span class="tag" data-mood="独钓寒江，千山鸟飞绝">🎣 独处</span>
+        <span class="tag" data-mood="春风得意，一日看尽长安花">🌸 春风</span>
+        <span class="tag" data-mood="海上明月，天涯共此时">🌙 思念</span>
+      </div>
+    </div>
+
+    <!-- 搜索面板 -->
+    <div id="searchPanel" class="tab-content hidden">
+      <div class="input-row">
+        <input
+          type="text"
+          id="searchInput"
+          class="mood-input search-input"
+          placeholder="输入诗词名或诗人名……如：静夜思、李白、将进酒"
+          autocomplete="off"
+        >
+        <button id="searchBtn" class="btn-generate">
+          <span class="btn-icon">🔍</span>
+          <span class="btn-text">检索</span>
+        </button>
+      </div>
+      <div class="quick-tags">
+        <span class="search-tag" data-query="静夜思">静夜思</span>
+        <span class="search-tag" data-query="李白">李白</span>
+        <button id="randomBtn" class="btn-random">🎲 随机推荐</button>
+        <span class="search-tag" data-query="将进酒">将进酒</span>
+        <span class="search-tag" data-query="杜甫">杜甫</span>
+        <span class="search-tag" data-query="春望">春望</span>
+        <span class="search-tag" data-query="水调歌头">水调歌头</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 社区广场 -->
+  <div id="communityPanel" class="tab-content hidden">
+    <div id="communityFeed" class="community-feed"></div>
+    <div class="fab" id="fabPost">＋</div>
+  </div>
+
+  <!-- 个人主页 -->
+  <div id="profilePanel" class="tab-content hidden">
+    <div id="profileLogin" class="auth-card">
+      <h2>👤 登录</h2>
+      <input id="loginUser" class="auth-input" placeholder="用户名" autocomplete="off">
+      <input id="loginPass" class="auth-input" type="password" placeholder="密码">
+      <div id="regFields" class="hidden">
+        <input id="regPhone" class="auth-input" type="tel" placeholder="手机号（11位）" autocomplete="off">
+        <input id="regName" class="auth-input" placeholder="昵称（选填）" autocomplete="off">
+      </div>
+      <button id="loginBtn" class="btn-generate" style="width:100%">登录</button>
+      <p style="text-align:center;font-size:13px;color:var(--ink-faint);margin-top:12px">
+        没有账号？<a id="showRegister" style="color:var(--cinnabar);cursor:pointer">注册</a>
+      </p>
+    </div>
+    <div id="profileInfo" class="hidden">
+      <div class="profile-header">
+        <label class="profile-avatar-wrap">
+          <img id="profileAvatar" class="profile-avatar-img" src="" style="display:none">
+          <span id="profileAvatarPlaceholder" class="profile-avatar">👤</span>
+          <input type="file" id="avatarInput" accept="image/*" hidden>
+        </label>
+        <div>
+          <h2 id="profileName"></h2>
+          <p id="profileBio" style="color:var(--ink-faint);font-size:13px"></p>
+          <a id="editProfile" style="font-size:12px;color:var(--cinnabar);cursor:pointer">✏️ 编辑资料</a>
+        </div>
+      </div>
+      <div class="profile-stats" id="profileStats"></div>
+      <div class="profile-actions">
+        <button id="profileFavs" class="btn-random">⭐ 收藏夹</button>
+        <button id="profileHistory" class="btn-random">📜 浏览历史</button>
+        <button id="profileLogout" class="btn-random" style="color:var(--cinnabar);border-color:var(--cinnabar)">退出登录</button>
+      </div>
+      <p style="text-align:center;color:var(--ink-faint);font-size:12px;margin-top:16px">诗境 v2.0 · 社区版</p>
+    </div>
+  </div>
+
+  <!-- 历史/收藏面板 -->
+  <div id="sidePanel" class="side-panel hidden">
+    <div class="side-panel-header">
+      <h3 id="sidePanelTitle">浏览历史</h3>
+      <button id="sidePanelClose" class="side-panel-close">✕</button>
+    </div>
+    <div id="sidePanelList" class="side-panel-list"></div>
+  </div>
+
+  <!-- 加载态 -->
+  <div id="loading" class="loading hidden">
+    <div class="ink-drop"></div>
+    <p id="loadingText">研墨中……</p>
+    <div class="loading-steps">
+      <span id="step1" class="load-step">研墨</span>
+      <span class="load-arrow">→</span>
+      <span id="step2" class="load-step">炼字</span>
+      <span class="load-arrow">→</span>
+      <span id="step3" class="load-step">泼墨</span>
+      <span class="load-arrow">→</span>
+      <span id="step4" class="load-step">成画</span>
+    </div>
+  </div>
+
+  <!-- 结果区 -->
+  <div id="result" class="result hidden">
+
+    <!-- 画轴区 -->
+    <div class="painting-area">
+      <div class="scroll-frame">
+        <div class="scroll-top"></div>
+        <div class="painting-container" id="paintingContainer">
+          <img id="paintingImg" src="" alt="AI 生成的水墨画">
+          <!-- 交互热点层 -->
+          <div id="hotspots" class="hotspots"></div>
+        </div>
+        <div class="scroll-bottom"></div>
+      </div>
+      <!-- 融合输入 -->
+      <div class="fusion-bar">
+        <input
+          type="text"
+          id="fusionInput"
+          class="fusion-input"
+          placeholder="添加意象……（如：远山、归雁）"
+          autocomplete="off"
+        >
+        <button id="fusionBtn" class="btn-fusion">融合</button>
+      </div>
+    </div>
+
+    <!-- 诗词区 -->
+    <div class="poem-area">
+      <div class="poem-card">
+        <div class="poem-header">
+          <h2 id="poemTitle" class="poem-title"></h2>
+          <span id="aiBadge" class="ai-badge">AI 原创</span>
+        </div>
+        <p id="poemAuthor" class="poem-author"></p>
+        <div id="poemText" class="poem-text"></div>
+        <div id="poemAnnotation" class="poem-annotation"></div>
+      </div>
+      <!-- 音频播放器 -->
+      <div class="audio-player" id="audioPlayer">
+        <button id="playBtn" class="btn-play" title="朗读">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+        <div class="audio-progress">
+          <div id="audioProgressBar" class="audio-progress-bar"></div>
+        </div>
+        <span id="audioTime" class="audio-time">00:00</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 搜索结果区 -->
+  <div id="searchResult" class="search-result hidden">
+    <div class="search-summary">
+      <span id="searchCount" class="search-count"></span>
+      <span id="searchBadge" class="search-badge"></span>
+    </div>
+    <div id="searchList" class="search-list"></div>
+  </div>
+
+  <!-- 诗词详情弹窗 -->
+  <div id="detailModal" class="detail-modal hidden">
+    <div class="detail-overlay"></div>
+    <div class="detail-card">
+      <button id="detailClose" class="detail-close">✕</button>
+      <div class="detail-header">
+        <h2 id="detailTitle"></h2>
+        <span id="detailMeta"></span>
+      </div>
+      <div class="detail-loading hidden" id="detailLoading">
+        <div class="ink-drop"></div>
+        <p>加载中……</p>
+      </div>
+      <div id="detailBody">
+        <div class="detail-section" id="detailPoemSection">
+          <h3>📜 原文</h3>
+          <div id="detailPoemText" class="detail-poem-text"></div>
+        </div>
+        <div class="detail-section" id="detailTransSection">
+          <h3>📖 译文</h3>
+          <p id="detailTranslation"></p>
+        </div>
+        <div class="detail-section" id="detailApprSection">
+          <h3>✨ 赏析</h3>
+          <p id="detailAppreciation"></p>
+        </div>
+        <div class="detail-section">
+          <h3>👤 诗人简介</h3>
+          <p id="detailPoetBio"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 意象典故弹窗 -->
+  <div id="popup" class="popup hidden">
+    <div class="popup-card">
+      <h3 id="popupName" class="popup-name"></h3>
+      <p id="popupLine" class="popup-line"></p>
+      <p id="popupAnnotation" class="popup-annotation"></p>
+    </div>
+  </div>
+
+  <!-- TTS 播放器条 -->
+  <div id="ttsBar" class="tts-bar hidden">
+    <button id="ttsPlayBtn" class="tts-play-btn" title="播放/暂停">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <span id="ttsLabel" class="tts-label">朗读中</span>
+    <div class="tts-progress-wrap" id="ttsProgressWrap">
+      <div id="ttsProgressBar" class="tts-progress-bar"></div>
+    </div>
+    <span id="ttsTime" class="tts-time">0:00</span>
+    <button id="ttsCloseBtn" class="tts-close-btn" title="关闭">✕</button>
+  </div>
+
+  <!-- 状态栏 -->
+  <div id="statusBar" class="status-bar"></div>
+
+</div>
+
+<!-- 印章 -->
+<div class="seal">诗境</div>
+
+<!-- ========== 社区发帖弹窗 ========== -->
+<div id="postModal" class="post-modal hidden">
+  <div class="post-modal-card">
+    <div class="post-modal-header">
+      <h3>📝 发帖</h3>
+      <button id="postClose" class="side-panel-close">✕</button>
+    </div>
+    <textarea id="postContent" class="post-textarea" placeholder="分享你的原创诗词或日常……" rows="4"></textarea>
+    <div class="post-images" id="postImages"></div>
+    <div class="post-actions">
+      <label class="post-add-img">📷 添加图片<input type="file" id="postImgInput" accept="image/*" multiple hidden></label>
+      <span class="post-img-hint">最多9张</span>
+    </div>
+    <button id="postSubmit" class="btn-generate" style="width:100%;margin-top:8px">发布</button>
+  </div>
+</div>
+
+  <!-- 底部导航 -->
+  <nav class="bottom-nav" style="position:fixed;bottom:0;left:0;right:0;height:56px;background:#faf8f4;display:flex;justify-content:space-around;align-items:center;z-index:99999;border-top:2px solid #333;">
+    <span class="nav-item" data-page="create" style="color:#333;font-size:14px;font-weight:bold;">🎨 创作</span>
+    <span class="nav-item" data-page="search" style="color:#333;font-size:14px;font-weight:bold;">🔍 检索</span>
+    <span class="nav-item" data-page="community" style="color:#333;font-size:14px;font-weight:bold;">💬 社区</span>
+    <span class="nav-item" data-page="profile" style="color:#333;font-size:14px;font-weight:bold;">👤 我的</span>
+  </nav>
+  <!-- DEBUG: v4 page loaded -->
+
+<script src="/script.js?v=3"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}</script>
+</body>
+</html>

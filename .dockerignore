@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+output/*
+!output/.gitkeep
+poetry_full
+poetry_raw
+poetry_tmp
+poetry_scan
+.DS_Store

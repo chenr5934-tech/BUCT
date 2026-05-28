@@ -1,0 +1,13 @@
+{
+  "name": "诗境 — 古诗词AI创作与检索",
+  "short_name": "诗境",
+  "description": "AI创作古诗词，38万首诗词检索，水墨画生成",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f0e8",
+  "theme_color": "#6366f1",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

@@ -1,0 +1,11 @@
+# 诗境 — Docker Compose
+version: "3.8"
+services:
+  shijing:
+    build: .
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    environment:
+      - DISABLE_SEEDREAM=1       # 禁止消耗 API 额度
+      - FLASK_DEBUG=0            # 生产模式
